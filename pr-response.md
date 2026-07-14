@@ -1,7 +1,7 @@
 # PR Response Doc — CineLog Watchlist Feature
 
 ## AI Usage
-Used Claude Code for codebase orientation (reading `collection_service.py` and `test_collection.py` for the naming/testing patterns before writing watchlist code), running the test suite after each change, and stress-testing the Comment 4 and Comment 5 drafts as a devil's advocate before finalizing them. Also used it for organization and hygiene — keeping code comments and this doc's formatting consistent — not for the design reasoning itself, which is mine.
+Used Claude Code for codebase orientation (reading `collection_service.py` and `test_collection.py` for the naming/testing patterns before writing watchlist code), running the test suite after each change, and stress-testing the Comment 4 and Comment 5 drafts as an additional auditor before finalizing them. Also used it for organization and hygiene, keeping code comments and this doc's formatting consistent and not for the design reasoning itself, which is mine.
 
 ## Comment 1 — Rename
 **What I did:** I renamed `save_to_watchlist()` to `add_to_watchlist()` in `services/watchlist_service.py` to match the `verb_to_noun` naming style used across the project (see `CONTRIBUTING.md` and the existing `add_to_collection()` / `remove_from_collection()` pattern).
@@ -120,7 +120,10 @@ All of the above was also verified programmatically end-to-end via Flask's test 
 ## Commit History
 `git log --oneline` on `feature/watchlist` (relative to `main`) — 10 commits, all conventional format, no merge commits:
 
+![alt text](image.png)
+
 ```
+cca102b (HEAD -> feature/watchlist, origin/feature/watchlist) docs: add pr-response.md with review responses and design decisions
 6764366 fix: restore WatchlistEntry model with UUID film_id after rebase on main
 10a0058 feat: add public visibility toggle param to add_to_watchlist
 a84b8ab feat: add remove_from_watchlist() and DELETE endpoint
@@ -131,6 +134,10 @@ a84b8ab feat: add remove_from_watchlist() and DELETE endpoint
 7ed0ce0 fix: rename save_to_watchlist to add_to_watchlist per naming convention
 b17ef53 fix: update film retrieval method to use db.session.get in collection and watchlist services
 40a177d feat: add watchlist service and endpoints
+bbe206c (upstream/main, upstream/HEAD, origin/main, origin/HEAD, main) Merge pull request #2 from ascherj/chore/add-gitignore
+718a9a8 chore: add .gitignore for generated files
+07ca580 refactor: migrate film IDs from integer to UUID
+014ae54 feat: initial CineLog API with film collection feature
 ```
 
 <!-- TODO before submitting: replace this text block with an actual screenshot of `git log --oneline` per the assignment's checkpoint requirement. -->
