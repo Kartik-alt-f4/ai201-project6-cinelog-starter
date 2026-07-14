@@ -5,6 +5,8 @@ Tests for the watchlist service. Follows the same fixture and assertion
 patterns established in test_collection.py.
 """
 
+from datetime import datetime, timezone, timedelta
+
 import pytest
 from app import create_app, db
 from models import User, Film, WatchlistEntry
@@ -127,3 +129,45 @@ def test_add_to_watchlist_same_film_different_users(app, sample_film):
 
         count = WatchlistEntry.query.filter_by(film_id=sample_film).count()
         assert count == 2
+
+
+# ── Sort order ────────────────────────────────────────────────────────────────
+
+def test_get_watchlist_default_sort_is_alphabetical(app, sample_user):
+    """
+    get_watchlist() should default to alphabetical-by-title order.
+    """
+    with app.app_context():
+        film_z = Film(title="Zodiac", year=2007, genre="Thriller")
+        film_a = Film(title="Alien", year=1979, genre="Horror")
+        db.session.add_all([film_z, film_a])
+        db.session.commit()
+
+        add_to_watchlist(user_id=sample_user, film_id=film_z.id)
+        add_to_watchlist(user_id=sample_user, film_id=film_a.id)
+
+        titles = [f["title"] for f in get_watchlist(sample_user)]
+        assert titles == ["Alien", "Zodiac"]
+
+
+def test_get_watchlist_sort_date_added_returns_newest_first(app, sample_user):
+    """
+    get_watchlist(sort="date_added") should return the most recently
+    added film first, overriding the alphabetical default.
+    """
+    with app.app_context():
+        film_a = Film(title="Alien", year=1979, genre="Horror")
+        film_z = Film(title="Zodiac", year=2007, genre="Thriller")
+        db.session.add_all([film_a, film_z])
+        db.session.commit()
+
+        earlier = datetime.now(timezone.utc) - timedelta(days=5)
+        later = datetime.now(timezone.utc)
+
+        entry_a = WatchlistEntry(user_id=sample_user, film_id=film_a.id, date_added=earlier)
+        entry_z = WatchlistEntry(user_id=sample_user, film_id=film_z.id, date_added=later)
+        db.session.add_all([entry_a, entry_z])
+        db.session.commit()
+
+        titles = [f["title"] for f in get_watchlist(sample_user, sort="date_added")]
+        assert titles == ["Zodiac", "Alien"]
